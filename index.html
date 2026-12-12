@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MTVEdit-Bench: Benchmarking Editability and Audio-Visual Quality in Multi-Turn Video Editing</title>
+  <meta name="description" content="Explore ten consecutive video edits across three models. Compare visual detail, audio quality and editing success on MTVEdit-Bench and MTVEdit-Bench-H3.">
+  <meta property="og:title" content="MTVEdit-Bench · Lovart Research">
+  <meta property="og:description" content="How well do video models preserve video and audio quality over ten consecutive edits?">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mtvedit-bench.github.io/">
+  <meta property="og:image" content="https://mtvedit-bench.github.io/assets/images/preview.jpg">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/images/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/benchmark.css">
+  <link rel="stylesheet" href="assets/charts.css">
+  <script defer src="assets/cases.js"></script>
+  <script defer src="assets/chains.js"></script>
+  <script defer src="assets/results.js"></script>
+  <script defer src="assets/site.js"></script>
+  <script defer src="assets/charts.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#examples">Skip to video comparisons</a>
+<header class="topbar wrap">
+  <span class="lovart" role="img" aria-label="Lovart"></span>
+</header>
+<main>
+  <div class="hero wrap">
+    <h1><span class="wordmark"><img src="assets/images/mark.svg" width="84" height="76" alt="">MTVEdit-Bench</span><span class="sr">: </span>
+      <span class="subtitle">Benchmarking Editability and <span class="together">Audio-Visual Quality</span><br class="hero-break"> <span class="together">in Multi-Turn Video Editing</span></span>
+    </h1>
+    <p class="affiliation">Lovart Research</p>
+    <div class="resources" aria-label="Research resources">
+      <a class="pill primary" href="https://mtvedit-bench.github.io/assets/MTVEdit-Bench.pdf" target="_blank" rel="noopener"><i data-icon="file"></i>Paper<i data-icon="upRight"></i></a>
+      <details class="popover">
+        <summary class="pill"><i data-icon="data"></i>Datasets<i data-icon="down"></i></summary>
+        <div class="links">
+          <a href="https://huggingface.co/datasets/lovartai/MTVEdit-Bench" target="_blank" rel="noopener">MTVEdit-Bench<i data-icon="upRight"></i></a>
+          <a href="https://huggingface.co/datasets/lovartai/MTVEdit-Bench-H3" target="_blank" rel="noopener">MTVEdit-Bench-H3<i data-icon="upRight"></i></a>
+        </div>
+      </details>
+      <details class="popover">
+        <summary class="pill"><i data-icon="box"></i>Checkpoints<i data-icon="down"></i></summary>
+        <div class="links">
+          <a href="https://huggingface.co/lovartai/MTVEdit-H3" target="_blank" rel="noopener">MTVEdit-H3<i data-icon="upRight"></i></a>
+          <a href="https://huggingface.co/lovartai/H3-VAE-MT" target="_blank" rel="noopener">H3-VAE-MT<i data-icon="upRight"></i></a>
+        </div>
+      </details>
+    </div>
+  </div>
+  <section class="wrap examples" id="examples" aria-label="Interactive ten-turn comparisons">
+    <noscript>Enable JavaScript to compare the videos and explore the scores. The full results are also in the paper.</noscript>
+    <div class="viewer">
+      <div class="viewer-head">
+        <div class="tools">
+          <div class="switch" role="group" aria-label="Comparison mode">
+            <button data-mode="normal" aria-pressed="true"><i data-icon="edit"></i>Local edits</button>
+            <button data-mode="keep" aria-pressed="false"><i data-icon="keep"></i>Keep</button>
+          </div>
+          <div class="layouts" role="group" aria-label="Video layout">
+            <button id="grid" title="Show two rows of larger videos" aria-pressed="false"><i data-icon="grid"></i><span>2 × 2</span></button>
+            <button id="split" aria-label="Split view" title="Compare two videos with a slider" aria-pressed="false"><i data-icon="split"></i><span>Split<span class="wide-label"> view</span></span></button>
+          </div>
+        </div>
+        <div class="chooser">
+          <button class="icon-btn" id="prev" data-icon="left" aria-label="Previous example"></button>
+          <details class="popover selector">
+            <summary aria-label="Choose an example"><span id="subject"></span><span id="counter"></span><i data-icon="down"></i></summary>
+            <div class="links" id="case-links"></div>
+          </details>
+          <button class="icon-btn" id="next" data-icon="right" aria-label="Next example"></button>
+        </div>
+      </div>
+      <div class="prompt" aria-live="polite">
+        <span class="turn-label" id="turn-label"></span>
+        <div>
+          <span class="instructions"><span id="prompt"></span></span>
+          <span id="turn-context"></span>
+        </div>
+      </div>
+      <div class="split-line" hidden>
+        <label>Compare <select id="baseline" aria-label="Left video"><option value="source">Source (Turn 0)</option><option value="h3">MiniMax-H3</option><option value="pika" selected>H3–Pika</option></select> with MTVEdit</label>
+        <span>Drag the divider to compare</span>
+      </div>
+      <div class="screens" id="screens">
+        <div id="wipe" hidden>
+          <input type="range" value="50" min="0" max="100" step="0.1" aria-label="Split position">
+          <span class="divider"><i data-icon="splitArrows"></i></span>
+        </div>
+      </div>
+      <div class="transport" aria-label="Synchronized playback controls">
+        <button id="play" class="icon-btn" aria-label="Play all videos" data-icon="play"></button>
+        <time id="elapsed">0:00</time>
+        <input id="seek" type="range" min="0" step="0.001" max="5.16667" value="0" aria-label="Seek all videos">
+        <time id="duration">0:05</time>
+        <button id="rate" class="icon-btn" aria-label="Playback speed, 1 times">1×</button>
+        <button class="loop-toggle" aria-pressed="false" aria-label="Play turns in sequence" id="advance" title="Move to the next turn after each clip"><i data-icon="advance"></i><span class="wide-label">Play sequence</span><span class="short-label">Sequence</span></button>
+      </div>
+      <div id="load-error" hidden role="alert">A video could not load. <button id="reload">Retry</button></div>
+      <div class="turns" id="turns" role="group" aria-label="Choose an edit turn. Thumbnails show MTVEdit outputs."></div>
+      <div class="scores" id="scores" hidden></div>
+    </div>
+    <div class="demo-note">
+      <span id="provenance"></span><span id="selection"></span>
+    </div>
+  </section>
+
+  <section class="section reading" id="abstract">
+    <h2>Abstract</h2>
+    <p>In multi-turn video editing, each edited clip becomes the input to the next edit. A model can follow every instruction while the image darkens, details disappear, and the soundtrack distorts. We probe three sources of this degradation in separate experiments. Repeated VAE reconstruction and MP4 transcoding each reduce fidelity. Even when we pass latents directly between turns, the editing model can introduce drift on its own.</p>
+    <p><strong>MTVEdit-Bench</strong> measures editing success and audio-visual quality at each turn. To reduce model-induced drift, we train <strong>MTVEdit</strong> on its own multi-turn outputs. On-Policy Masked Distillation guides changes inside the edit region, while separate losses preserve the surrounding scene and the soundtrack.</p>
+    <p>On local visual editing tasks, MTVEdit preserves video and audio quality better than its direct baseline, H3–Pika, from the first edit to the last. Average editing success is sometimes lower, but the quality advantage persists even on chains where both models complete every edit.</p>
+  </section>
+
+  <section class="section wrap" id="benchmark">
+    <h2>MTVEdit-Bench</h2>
+    <p class="lead">Each edit builds on the previous output. Chains cover local and global visual changes, audio edits, and combinations of both.</p>
+    <dl class="stats">
+      <div><dt>Source videos</dt><dd>350</dd></div>
+      <div><dt>Annotated edits</dt><dd>2,375</dd></div>
+      <div><dt>Operation types</dt><dd>14</dd></div>
+      <div><dt>Turns per chain</dt><dd>5 or 10</dd></div>
+    </dl>
+    <section class="chain-browser" id="chains" aria-labelledby="chains-title">
+      <h3 id="chains-title">Explore the seven chain types</h3>
+      <div class="chain-options" role="group" aria-label="Choose a source video and its edit chain"></div>
+      <div class="chain-detail">
+        <div class="chain-media">
+          <div class="chain-heading">
+            <h4 id="chain-title"></h4>
+            <span id="chain-id"></span>
+          </div>
+          <video id="chain-source" controls playsinline loop preload="none"></video>
+          <div class="chain-meta">
+            <span>Source video</span>
+            <span id="chain-format"></span>
+          </div>
+          <div id="chain-refs"></div>
+          <a id="chain-outputs" href="#examples" hidden>Compare all three models <i data-icon="up"></i></a>
+        </div>
+        <div class="chain-steps">
+          <div class="chain-heading">
+            <h4>Edit instructions</h4>
+            <span id="chain-length"></span>
+            <div id="chain-pages" role="group" aria-label="Show five turns" hidden>
+              <button data-start="0">Turns 1–5</button>
+              <button data-start="5">6–10</button>
+            </div>
+          </div>
+          <ol id="chain-list" aria-label="Ordered edit instructions"></ol>
+        </div>
+      </div>
+      <div class="sr" id="chain-status" role="status"></div>
+    </section>
+    <div class="two-col">
+      <div class="copy">
+        <h3>Forward and loop chains</h3>
+        <p><a href="?chain=000069#chains" data-chain="000069">Forward chains</a> build on earlier edits. In one example, the model replaces a pouch with a jar, then moves the jar and gives it a blue glaze.</p>
+        <p><a href="?chain=000223#chains" data-chain="000223">Loop chains</a> alternate between two target states. One example switches between pop art and live action, reusing the same style reference at turns 1, 3, and 5.</p>
+        <p>Source clips last 5, 10, or 15 seconds. Across 52 chains, 100 turns include a reference image.</p>
+        <h3>A companion test set</h3>
+        <p><strong>MTVEdit-Bench-H3</strong> contains 200 independently constructed chains on MiniMax-H3 clips. All 1,425 edits use text alone to request local visual changes.</p>
+        <div class="data-links">
+          <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/lovartai/MTVEdit-Bench">MTVEdit-Bench <i data-icon="upRight"></i></a>
+          <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/lovartai/MTVEdit-Bench-H3">MTVEdit-Bench-H3 <i data-icon="upRight"></i></a>
+        </div>
+      </div>
+      <figure>
+        <button class="zoom" data-figure="statistics" aria-label="Enlarge the benchmark distributions"><img src="assets/images/statistics.svg" width="472" height="362" alt="Seven chain types, with 50 chains each. Local visual edits account for 48.5%, global visual edits 32.2%, and audio edits 19.3% of turns."><i data-icon="expand"></i></button>
+        <figcaption>Chain types and edit operations in MTVEdit-Bench.</figcaption>
+      </figure>
+    </div>
+    <section class="table-section" id="benchmark-comparison" aria-labelledby="benchmark-table-title">
+      <h3 id="benchmark-table-title">Multi-turn editing benchmarks</h3>
+      <p class="scroll-hint">Scroll horizontally to see all columns.</p>
+      <div class="table-scroll" role="region" aria-label="Multi-turn editing datasets" tabindex="0">
+        <table class="paper-table benchmarks" aria-describedby="dataset-note">
+          <caption class="sr">Multi-turn image and video editing datasets</caption>
+          <thead>
+            <tr>
+              <th scope="col">Benchmark</th><th scope="col" aria-label="Chain length"><span>Chain </span>length</th><th scope="col">Chains</th><th scope="col" aria-label="Total turns"><span>Total </span>turns</th>
+              <th scope="col">Source</th><th scope="col">Resolution</th><th scope="col">Duration</th><th scope="col">Availability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="modality table-group"><th colspan="8" scope="rowgroup"><span>Image editing</span></th></tr>
+            <tr>
+              <th scope="row"><a href="https://huggingface.co/datasets/osunlp/MagicBrush" target="_blank" rel="noopener">MagicBrush (test)</a></th><td>1–3</td><td>535</td><td>1,053</td>
+              <td>MS COCO photos</td><td>500 × 500 (most)</td><td>—</td>
+              <td><span aria-hidden="true">✓</span><span class="sr">Available</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://huggingface.co/datasets/metazlb/LME-Bench" target="_blank" rel="noopener">LME-Bench</a></th><td>10</td><td>100</td><td>1,000</td>
+              <td>Z-Image-Turbo</td><td>1024 × 1024</td><td>—</td>
+              <td><span aria-hidden="true">✓</span><span class="sr">Available</span></td>
+            </tr>
+            <tr>
+              <th scope="row">MTEdit-Bench</th><td>4 or 8</td><td>250</td><td>1,400</td>
+              <td>Third-party images</td><td>—</td><td>—</td>
+              <td><span aria-hidden="true">×</span><span class="sr">Unavailable</span></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="modality table-group"><th colspan="8" scope="rowgroup"><span>Video editing</span></th></tr>
+            <tr>
+              <th scope="row">Sora100K</th><td>2–39</td><td>8,024</td><td>33,799</td>
+              <td>Sora</td><td>—</td><td>—</td>
+              <td><span aria-hidden="true">×</span><span class="sr">Unavailable</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://huggingface.co/datasets/JiayiZhang14/ChatVE-Bench" target="_blank" rel="noopener">ChatVE-Bench</a></th><td>5–8</td><td>144</td><td>907</td>
+              <td>VEFX-Bench</td><td>~720p</td><td>~2 s</td>
+              <td><span aria-hidden="true">✓</span><span class="sr">Available</span></td>
+            </tr>
+            <tr class="ours">
+              <th scope="row"><a href="https://huggingface.co/datasets/lovartai/MTVEdit-Bench" target="_blank" rel="noopener">MTVEdit-Bench</a></th><td>5 or 10</td><td>350</td><td>2,375</td>
+              <td>Seedance 2.5</td><td>1080p</td><td>5, 10 or 15 s</td>
+              <td><span aria-hidden="true">✓</span><span class="sr">Available</span></td>
+            </tr>
+            <tr class="ours">
+              <th scope="row"><a href="https://huggingface.co/datasets/lovartai/MTVEdit-Bench-H3" target="_blank" rel="noopener">MTVEdit-Bench-H3</a></th><td>5 or 10</td><td>200</td><td>1,425</td>
+              <td>MiniMax-H3</td><td>1344 × 768</td><td>5 s</td>
+              <td><span aria-hidden="true">✓</span><span class="sr">Available</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note" id="dataset-note">✓ indicates that source media and instructions are available. Sora100K provides only <a href="https://huggingface.co/datasets/ysicong/Sora100K" target="_blank" rel="noopener">trajectory metadata</a>, with one turn per transition. An em dash marks missing or inapplicable values.</p>
+    </section>
+  </section>
+  <section class="section wrap" id="method">
+    <h2>How MTVEdit reduces drift</h2>
+    <p class="lead">Ground-truth videos are rarely available for intermediate edits. MTVEdit learns from its own multi-turn rollouts, using On-Policy Masked Distillation to guide local changes while limiting drift elsewhere.</p>
+    <div class="two-col reverse">
+      <figure>
+        <button class="zoom" data-figure="training" aria-label="Enlarge the training diagram"><img src="assets/images/training.svg" width="480" height="403" alt="A five-turn training example with a jacket. Recolor it, keep it, add a logo, keep it, then remove the logo."><i data-icon="expand"></i></button>
+        <figcaption>On-Policy Masked Distillation in a five-turn chain.</figcaption>
+      </figure>
+      <div class="copy">
+        <h3>Build on the previous edit</h3>
+        <p>The student model turns a jacket red, then adds a logo to its own output. The teacher and critic receive the original clip and a single instruction combining both edits.</p>
+        <h3>Guide the edit inside the mask</h3>
+        <p>The teacher and critic each predict a clean video. We use the difference between their predictions to correct the student’s output only inside the estimated logo mask.</p>
+        <h3>Preserve the rest of the scene</h3>
+        <p>Outside the edit mask, a running reference anchors color and lighting, while the current input supplies fine detail. A separate loss preserves the input soundtrack. Keep and Undo turns teach the model to preserve or restore a known state.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="results">
+    <h2>Results across turns</h2>
+    <p class="lead" id="edit-lead">We test 20 five-second local editing chains from MTVEdit-Bench and all 200 from MTVEdit-Bench-H3. MTVEdit leads in final video and audio quality on both five- and ten-turn chains, though average editing success is sometimes lower than H3–Pika’s.</p>
+    <p class="lead" id="keep-lead" hidden>We run ten Keep turns on 20 five-second clips from MTVEdit-Bench and all 200 clips from MTVEdit-Bench-H3. Each turn asks the model to preserve its input video and soundtrack. We measure cumulative drift from the starting clip.</p>
+    <div id="results-viz">
+      <section class="reading findings" id="joint-success" aria-labelledby="joint-title" hidden>
+        <h3 id="joint-title">Quality on jointly successful chains</h3>
+        <p class="table-context" id="joint-context">For each chain length, we compare only chains on which both H3–Pika and MTVEdit completed every edit.</p>
+        <div class="rv-joint"></div>
+        <p class="table-note">Chain counts show jointly successful chains out of all scheduled chains. Each Δ is the mean change from turn 1 to the final turn on the jointly successful chains.</p>
+        <p>MTVEdit has higher mean ΔTQ, ΔVQR, and ΔPQ at both chain lengths. <span id="joint-finding"></span></p>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="wrap">
+  <span>Lovart Research · December 2026</span>
+  <section id="citation" aria-labelledby="cite-title">
+    <h2 id="cite-title">BibTeX</h2>
+    <p>Coming soon</p>
+  </section>
+  <a href="#top">Back to top <i data-icon="up"></i></a>
+</footer>
+<dialog id="lightbox" aria-labelledby="modal-title">
+  <div class="modal-head"><strong id="modal-title"></strong><button class="icon-btn" data-icon="close" aria-label="Close" id="close"></button></div>
+  <div id="modal-media"></div>
+</dialog>
+</body>
+</html>
