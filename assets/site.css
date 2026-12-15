@@ -207,8 +207,15 @@ figcaption{font-size:13px;color:var(--muted);line-height:1.5;margin:14px auto 0;
 .reading.findings{width:min(var(--reading),100%)}
 .findings{margin-top:56px}
 .findings h3{font-size:clamp(22px,2vw,26px);margin-bottom:16px}
-#citation pre{max-width:var(--reading);margin:24px auto 0;padding:clamp(14px,3vw,24px);background:var(--tint);border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.citation-block{position:relative;max-width:var(--reading);margin:24px auto 0;background:var(--tint);border:1px solid var(--line);border-radius:12px}
+#citation pre{margin:0;padding:24px clamp(14px,3vw,24px);white-space:pre-wrap;overflow-wrap:anywhere}
 #citation code{font:13px/1.65 var(--mono);color:var(--ink)}
+#copy-bibtex{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:88px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--secondary);font-size:13px;font-weight:560}
+#copy-bibtex:hover,#copy-bibtex.copied{background:var(--pale);border-color:#ced6ff;color:var(--focus)}
+@media(max-width:520px){
+  #copy-bibtex{height:40px}
+  #copy-bibtex:not([hidden]) ~ pre{padding-top:60px}
+}
 footer{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:64px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);padding:28px 0 36px;gap:14px}
 footer a,.modal-head{display:flex;align-items:center;justify-content:space-between}
 footer a{justify-self:end;gap:6px;font-weight:540}

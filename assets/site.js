@@ -21,6 +21,7 @@
     expand: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
     mute: '<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5M21 10l-5 5"/>',
     sound: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/>',
+    copy: '<rect x="9" y="9" width="12.5" height="12.5" rx="2"/><path d="M15 6V4.5a2 2 0 0 0-2-2H4.5a2 2 0 0 0-2 2V13a2 2 0 0 0 2 2H6"/>',
     check: '<path d="m4 12 5 5L20 6"/>'
   };
   const icon = name => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+symbols[name]+'</svg>';
@@ -35,6 +36,33 @@
       $$('.popover[open]').forEach(p => {p.open=false; p.querySelector('summary').focus()});
     }
   });
+
+  const copyButton = $('#copy-bibtex');
+  if (copyButton) {
+    const citation = $('#citation code');
+    const copyStatus = $('#copy-status');
+    let copyTimer;
+    copyButton.hidden = false;
+    copyButton.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(citation.textContent);
+        copyButton.classList.add('copied');
+        copyButton.innerHTML = icon('check') + 'Copied';
+        copyStatus.textContent = 'BibTeX copied to clipboard.';
+      } catch {
+        window.getSelection().selectAllChildren(citation);
+        copyButton.classList.remove('copied');
+        copyButton.textContent = 'Copy manually';
+        copyStatus.textContent = 'BibTeX selected. Use your device’s copy command.';
+      }
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyButton.classList.remove('copied');
+        copyButton.innerHTML = icon('copy') + 'Copy';
+        copyStatus.textContent = '';
+      }, 2500);
+    };
+  }
 
   // Only the four videos currently displayed are attached to the player.
   const sourceLabel = 'Source (Turn 0)';
