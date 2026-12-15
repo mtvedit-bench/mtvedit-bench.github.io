@@ -207,10 +207,10 @@ figcaption{font-size:13px;color:var(--muted);line-height:1.5;margin:14px auto 0;
 .reading.findings{width:min(var(--reading),100%)}
 .findings{margin-top:56px}
 .findings h3{font-size:clamp(22px,2vw,26px);margin-bottom:16px}
-footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:64px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);padding:28px 0 36px;gap:14px}
-#citation,footer a,.modal-head{display:flex;align-items:center;justify-content:space-between}
-#citation{gap:10px}
-#cite-title{font-size:inherit;line-height:inherit;font-weight:620;color:var(--secondary);letter-spacing:-.01em}
+#citation pre{max-width:var(--reading);margin:24px auto 0;padding:clamp(14px,3vw,24px);background:var(--tint);border:1px solid var(--line);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#citation code{font:13px/1.65 var(--mono);color:var(--ink)}
+footer{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:64px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);padding:28px 0 36px;gap:14px}
+footer a,.modal-head{display:flex;align-items:center;justify-content:space-between}
 footer a{justify-self:end;gap:6px;font-weight:540}
 dialog{width:min(1250px,95vw);max-width:none;padding:0;border:none;border-radius:16px;color:var(--ink);box-shadow:0 24px 80px #0e152d40}
 dialog::backdrop{background:#0d1023c4;backdrop-filter:blur(6px)}
@@ -350,8 +350,7 @@ dialog::backdrop{background:#0d1023c4;backdrop-filter:blur(6px)}
   .copy{padding:0 6px}
   h2{font-size:30px}
   h3{font-size:19px}
-  footer{grid-template-columns:1fr auto;gap:14px 4px;margin-top:40px;font-size:12px;padding:22px 0}
-  #citation{grid-area:1 / 1 / auto / -1;justify-content:center;font-size:14px}
+  footer{gap:14px 4px;margin-top:40px;font-size:12px;padding:22px 0}
   .modal-head{font-size:14px;padding:6px 9px 6px 12px}
   #modal-media img{padding:4px 5px 10px}
 }
