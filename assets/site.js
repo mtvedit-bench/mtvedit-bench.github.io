@@ -95,7 +95,7 @@
   if(state.split && [...baseline.options].some(option=>option.value===sharedBaseline)){
     baseline.value=sharedBaseline;
   }
-  function syncAddress(fromLayout=false) {
+  function syncAddress({keepAnchor=false}={}) {
     if(!/^https?:$/.test(location.protocol))return;
     const url=new URL(location.href);
     const atHome=current()===cases.normal[0] && state.turn===10 && !state.split && !state.grid;
@@ -106,10 +106,9 @@
     if(state.split)url.searchParams.set('view','split');
     else if(state.grid)url.searchParams.set('view','grid');
     else url.searchParams.delete('view');
-    if(state.split){
-      url.searchParams.set('baseline',baseline.value);
-      if(fromLayout && url.hash)url.hash='examples';
-    }else url.searchParams.delete('baseline');
+    if(state.split)url.searchParams.set('baseline',baseline.value);
+    else url.searchParams.delete('baseline');
+    if(!keepAnchor)url.hash='examples';
     if(url.href!==location.href)history.replaceState(null,'',url);
   }
   const videos = names.map((name,i) => {
@@ -165,7 +164,7 @@
     state.split=next==='split';
     state.grid=next==='grid';
     showComparison();
-    syncAddress(true);
+    syncAddress();
     if(next && $('.transport').getBoundingClientRect().bottom>window.innerHeight){
       const enoughRoom=$('.transport').getBoundingClientRect().bottom-$('#examples').getBoundingClientRect().top<window.innerHeight-36;
       $(enoughRoom?'#examples':'#screens').scrollIntoView({block:'start'});
@@ -175,7 +174,7 @@
   grid.onclick=()=>changeLayout(state.grid?'':'grid');
   baseline.onchange=()=>{
     showComparison();
-    syncAddress(true);
+    syncAddress();
   };
   $('#wipe input').oninput=()=>{
     const x=$('#wipe input').value;
@@ -213,7 +212,7 @@
           setSequence(false);
           return;
         }
-        showTurn(state.turn+1,0);
+        showTurn(state.turn+1,{at:0,keepAnchor:true});
         return;
       }
       moveTo(0);
@@ -253,7 +252,7 @@
     $('#advance').setAttribute('aria-pressed',String(state.sequence));
     $('#advance').title=state.sequence?'Repeat only this turn':'Play turns in order';
     if(state.sequence){
-      if(state.turn===10)showTurn(1,0);
+      if(state.turn===10)showTurn(1,{at:0});
       setPlaying(true);
     }
   }
@@ -278,11 +277,11 @@
     resume();
   },{threshold:0}).observe($('#screens'));
 
-  function showTurn(turn,at=videos[0].currentTime || 0) {
+  function showTurn(turn,{at=videos[0].currentTime || 0,keepAnchor=false}={}) {
     const group=current(),keep=state.mode==='keep';
     const rev=++revision;
     state.turn=turn;
-    syncAddress();
+    syncAddress({keepAnchor});
     state.loading=true; state.error=false;state.seeking=false;
     $('#load-error').hidden=true;
     pauseGroup();
@@ -337,8 +336,8 @@
       v.load();
     });
   }
-  $('#reload').onclick=()=>showTurn(state.turn);
-  function choose(index) {
+  $('#reload').onclick=()=>showTurn(state.turn,{keepAnchor:true});
+  function choose(index,{keepAnchor=false}={}) {
     const mode=state.mode,keep=mode==='keep',list=cases[mode];
     state.index[mode]=(index+list.length)%list.length;
     const group=current();
@@ -385,7 +384,7 @@
       b.onclick=()=>showTurn(i+1);
       return b;
     }));
-    showTurn(state.turn,0);
+    showTurn(state.turn,{at:0,keepAnchor});
   }
   $('#turns').onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
@@ -400,7 +399,7 @@
     state.mode=b.dataset.mode;
     choose(state.index[state.mode]);
   });
-  choose(state.index[state.mode]);
+  choose(state.index[state.mode],{keepAnchor:true});
   setPlaying(state.playing);
 
   function lightbox(title,node){
@@ -529,7 +528,8 @@
           state.split=state.grid=false;
           state.mode='normal';
           state.turn=entry.turns.length;
-          choose(exampleIndex);
+          // Let the hash navigation below scroll from the chain to the comparison.
+          choose(exampleIndex,{keepAnchor:true});
           location.hash='examples';
         };
       }
